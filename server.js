@@ -4,6 +4,13 @@ const path = require("path");
 
 const app = express();
 
+// Blokuje bezpośrednie wejście na ukryty plik
+app.use((req, res, next) => {
+  const plik = path.basename(decodeURIComponent(req.path)).toLowerCase();
+  if (plik === req.hidden) return res.status(404).send("Nie znaleziono");
+  next();
+});
+
 // Middleware 1: prosty logger
 app.use((req, res, next) => {
   console.log(req.method, req.url);
